@@ -4,7 +4,7 @@
 
 **AI가 작성한 수학 증명을 수정하고, Lean 4 으로 매번 검증합니다.**
 
-[Website](https://runqiwang777.github.io/TRACER/ko.html) · [Demo](https://runqiwang777.github.io/TRACER/demo/) · [API 가이드](docs/API_GUIDE.md)
+[Website](https://runqiwang777.github.io/TRACER/ko.html) · [Demo](https://runqiwang777.github.io/TRACER/demo/) · [API 가이드](docs/API_GUIDE.md) · [기여하기](CONTRIBUTING.md)
 
 ![CI](https://github.com/runqiwang777/TRACER/actions/workflows/ci.yml/badge.svg) [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 

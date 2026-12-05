@@ -4,7 +4,7 @@
 
 **Repair AI-written mathematical proofs. Check every result with Lean 4.**
 
-[Website](https://runqiwang777.github.io/TRACER/) · [Demo](https://runqiwang777.github.io/TRACER/demo/) · [API guide](docs/API_GUIDE.md)
+[Website](https://runqiwang777.github.io/TRACER/) · [Demo](https://runqiwang777.github.io/TRACER/demo/) · [API guide](docs/API_GUIDE.md) · [Contribute](CONTRIBUTING.md)
 
 ![CI](https://github.com/runqiwang777/TRACER/actions/workflows/ci.yml/badge.svg) [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 

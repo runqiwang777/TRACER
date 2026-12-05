@@ -4,7 +4,7 @@
 
 **让 AI 写的数学证明出错后能修复，每次修改都交给 Lean 4 检查。**
 
-[Website](https://runqiwang777.github.io/TRACER/zh.html) · [Demo](https://runqiwang777.github.io/TRACER/demo/) · [API 指南](docs/API_GUIDE.md)
+[Website](https://runqiwang777.github.io/TRACER/zh.html) · [Demo](https://runqiwang777.github.io/TRACER/demo/) · [API 指南](docs/API_GUIDE.md) · [参与贡献](CONTRIBUTING.md)
 
 ![CI](https://github.com/runqiwang777/TRACER/actions/workflows/ci.yml/badge.svg) [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 

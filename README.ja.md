@@ -4,7 +4,7 @@
 
 **AI が書いた数学の証明を修復し、Lean 4 で毎回検証します。**
 
-[Website](https://runqiwang777.github.io/TRACER/ja.html) · [Demo](https://runqiwang777.github.io/TRACER/demo/) · [API ガイド](docs/API_GUIDE.md)
+[Website](https://runqiwang777.github.io/TRACER/ja.html) · [Demo](https://runqiwang777.github.io/TRACER/demo/) · [API ガイド](docs/API_GUIDE.md) · [コントリビュート](CONTRIBUTING.md)
 
 ![CI](https://github.com/runqiwang777/TRACER/actions/workflows/ci.yml/badge.svg) [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 

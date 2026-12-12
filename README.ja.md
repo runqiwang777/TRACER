@@ -14,15 +14,24 @@ TRACER は言語モデルと証明検証システム Lean をつなぎます。�
 
 Lean を初めて知る方へ：命題と証明の各ステップをコードで記述すると、Lean が定義と仮定に照らして正しさを検証します。もっともらしい文章だけでは合格できません。
 
-## TRACER を試す
+## クイックスタート
 
-### [保存済みの修復例 24 件を見る](https://runqiwang777.github.io/TRACER/demo/)
+### 1. ブラウザーで修復例を見る
 
-インストールも API キーも不要です。保存済みの例を表示し、モデルへの通信は行いません。
+[保存済みの 24 例を開く](https://runqiwang777.github.io/TRACER/demo/)。インストールも API キーも不要です。
 
-### 自分の証明をローカルで修復
+### 2. ローカルアプリを使う
 
-[ローカルアプリ](docs/LOCAL_APP.md)では候補、Lean のエラー、保存された証明を確認できます。リポジトリのルートで `python src/local_app.py` を実行してください。オフライン体験に API キーは不要です。
+Python 3.11 以上と `lean-toolchain` 指定の Lean を用意し、次を実行します。
+
+```bash
+git clone https://github.com/runqiwang777/TRACER.git
+cd TRACER
+python -m pip install -r requirements.txt
+python src/local_app.py
+```
+
+ブラウザーがローカルページを開きます。**オフライン体験**は API キーなしで Lean の検証経路を試せます。自分の問題には `.lean` ファイル、定理名、モデルの API キーを入力します。Windows PowerShell では `./scripts/run_local_app.ps1` も使えます。[詳しい手順](docs/LOCAL_APP.md)。
 
 ![TRACER repair workflow](site/overview.svg)
 
@@ -84,14 +93,11 @@ Lean の合格は、指定の環境と仮定の下での形式的妥当性を示
 | **完了** | 回数制限付き修復、根拠を保持した診断、例の検索、証明の保存、再現可能な失敗例 24 件。 |
 | **計画** | 診断内の事実を一つだけ変えて編集への影響を調べます。その後、エラーに応じた情報の選択を独立したデータで検証します。 |
 
-## ローカルで小さな例を実行
+## コマンドラインの例
 
-Python 3.11 以上と、リポジトリが指定する Lean ツールチェーンを用意して実行します。
+クイックスタート後、リポジトリのルートで実行します。
 
 ```bash
-git clone https://github.com/runqiwang777/TRACER.git
-cd TRACER
-python -m pip install -r requirements.txt
 lake build
 python src/agent.py solve --file docs/examples/equality_chain.lean --theorem equality_chain --provider mock --mock-candidate "by exact hxy.trans hyz"
 ```

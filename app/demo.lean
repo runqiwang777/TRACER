@@ -4,4 +4,3 @@ theorem tracer_local_demo (p q r : Prop) (hpq : p → q) (hqr : q → r) : p →
   by
     sorry
   -- PROOF_END
-

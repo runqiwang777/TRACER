@@ -18,7 +18,7 @@ TRACER 把语言模型和 Lean 连接起来。Lean 是检查数学证明的软�
 
 ### [体验 24 个已保存的修复案例](https://runqiwang777.github.io/TRACER/demo/)
 
-无需安装、无需 API。演示读取已保存案例，不会现场调用模型。
+无需安装、无需 API。演示读取已保存案例，不会现场调用模型。TRACER 修复时可检索的案例见 [Lean 验证的示例库](examples/README.md)。
 
 ![TRACER repair workflow](site/overview.svg)
 

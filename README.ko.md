@@ -20,6 +20,10 @@ Lean이 처음이라면: 명제와 증명 단계를 코드로 작성하면 Lean�
 
 설치와 API 키가 필요 없습니다. 저장된 사례를 보여 주며 모델을 실시간으로 호출하지 않습니다.
 
+### 내 증명을 로컬에서 수정하기
+
+[로컬 앱](docs/LOCAL_APP.md)에서 각 후보, Lean 오류와 저장된 증명을 확인할 수 있습니다. 저장소 루트에서 `python src/local_app.py`를 실행하세요. 내장 오프라인 체험에는 API 키가 필요하지 않습니다.
+
 ![TRACER repair workflow](site/overview.svg)
 
 ## 빠진 증명 단계를 찾는 예

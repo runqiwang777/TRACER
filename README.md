@@ -20,6 +20,10 @@ New to Lean? A proof is a sequence of justified mathematical steps. Lean checks 
 
 No installation or API key. The demo replays saved examples, not live model calls. For examples TRACER can retrieve during repair, see the [Lean-checked example library](examples/README.md).
 
+### Run your own proof locally
+
+The [local app](docs/LOCAL_APP.md) shows each candidate, Lean error and saved proof. Start it with `python src/local_app.py`; its built-in offline demo needs no API key.
+
 ![TRACER repair workflow](site/overview.svg)
 
 ## A missing step, made visible

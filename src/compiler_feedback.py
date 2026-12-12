@@ -54,7 +54,7 @@ _ELABORATION_LINE = re.compile(
 _PARSER_LINE = re.compile(
     r"(?im)^.*(?:unexpected token|unexpected end of input|parser|invalid syntax).*$"
 )
-_LOCATION_HEADER = re.compile(r"(?m)^\S+:\d+:\d+:(?:\s|$)")
+_LOCATION_HEADER = re.compile(r"(?m)^[^\r\n]+?:\d+:\d+:(?:\s|$)")
 
 
 def _evidence_slice(text: str, start: int, end: int) -> str:
@@ -256,6 +256,8 @@ def build_feedback_record(
     category = "ok" if compile_ok else str(category_hint or _feedback_category(raw_text, inferred))
     if category not in ALLOWED_CATEGORIES and category != "ok":
         raise FeedbackProtocolError(f"协议未登记的诊断类别: {category}")
+    if normalized.get("category") != category:
+        normalized["feedback"] = f"类别={category}；摘要={normalized['summary'][:700]}"[:2400]
     normalized["category"] = category
     normalized["diagnostic_text"] = _normalized_text(raw_text)
 

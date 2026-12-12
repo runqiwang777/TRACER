@@ -1,9 +1,10 @@
-"""离线验证 Compiler Feedback v1 协议和 15 个冻结失败夹具。"""
+"""离线验证 Compiler Feedback v1 协议、15 个冻结失败夹具和多错误扩展夹具。"""
 
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -29,6 +30,11 @@ REQUIRED_FAMILIES = {
     "elaboration": 2,
     "infrastructure": 3,
 }
+# 多错误扩展夹具不在冻结清单内：不改变 15 个冻结结果，只验证一次编译的
+# 多条诊断在 raw、normalized、structured 三层中逐条保留且不合并。
+MULTI_ERROR_CASE_ID = "CF-MULTI-01"
+MULTI_ERROR_FILE = "multi_error/multiple_errors.lean"
+MULTI_ERROR_EXPECTED = "multi_error/expected_record.json"
 
 
 def _read_json(path: Path) -> dict:
@@ -118,12 +124,49 @@ def verify_case(case: dict, fixture_root: Path, timeout: float) -> dict:
     return record
 
 
+def verify_multi_error_fixture(fixture_root: Path, timeout: float) -> dict:
+    """真实编译多错误夹具，逐层比对期望记录并检查第二条错误未丢失或合并。"""
+
+    source = (fixture_root / MULTI_ERROR_FILE).resolve()
+    expected = _read_json((fixture_root / MULTI_ERROR_EXPECTED).resolve())
+    result = run_lean_file(source, timeout=timeout, project_root=ROOT)
+    if result.ok:
+        raise ValueError(f"{MULTI_ERROR_CASE_ID} 应失败但 Lean 编译通过")
+    if result.timed_out:
+        raise ValueError(f"{MULTI_ERROR_CASE_ID} 意外超时，不能当作预期证明失败")
+    record = build_feedback_record(
+        case_id=MULTI_ERROR_CASE_ID,
+        diagnostic_text=result.diagnostics,
+        compile_ok=False,
+        returncode=result.returncode,
+        timed_out=False,
+        origin="lean_compiler",
+        roots=(ROOT,),
+    )
+    if record != expected:
+        changed = [layer for layer in ("raw", "normalized", "structured") if record[layer] != expected.get(layer)]
+        raise ValueError(f"{MULTI_ERROR_CASE_ID} 期望记录漂移，变化层: {changed or ['case_id/round']}")
+    errors = record["normalized"]["errors"]
+    locations = [item["location"] for item in errors]
+    if len(errors) < 2 or len(locations) != len(set(locations)):
+        raise ValueError(f"{MULTI_ERROR_CASE_ID} normalized 未逐条保留不同位置的诊断: {locations}")
+    signals = record["structured"]["signals"]
+    unknown_values = [item["value"] for item in signals if item["kind"] == "unknown_identifier"]
+    if len(unknown_values) != len(set(unknown_values)) or len(unknown_values) < 2:
+        raise ValueError(f"{MULTI_ERROR_CASE_ID} 第二条未知标识符诊断丢失或被合并: {unknown_values}")
+    for item in signals:
+        if not re.search(r":\d+:\d+:", item["evidence_excerpt"]):
+            raise ValueError(f"{MULTI_ERROR_CASE_ID} 信号缺少 Lean 来源位置: {item['kind']}={item['value']}")
+    return record
+
+
 def verify_manifest(path: Path = DEFAULT_MANIFEST, timeout: float = 30.0) -> tuple[list[dict], dict]:
     manifest, protocol = load_frozen_manifest(path)
     records = [verify_case(case, path.resolve().parent, timeout) for case in manifest["cases"]]
     validator = Draft202012Validator(protocol.pop("_loaded_schema"))
     for record in records:
         validator.validate(record)
+    multi_error_record = verify_multi_error_fixture(path.resolve().parent, timeout)
     summary = {
         "ok": True,
         "protocol_version": protocol["version"],
@@ -131,6 +174,8 @@ def verify_manifest(path: Path = DEFAULT_MANIFEST, timeout: float = 30.0) -> tup
         "real_lean_failures": sum(row["raw"]["origin"] == "lean_compiler" for row in records),
         "infrastructure_events": sum(row["raw"]["origin"] != "lean_compiler" for row in records),
         "categories": dict(Counter(row["structured"]["category"] for row in records)),
+        "multi_error_fixture": MULTI_ERROR_CASE_ID,
+        "multi_error_diagnostics": len(multi_error_record["normalized"]["errors"]),
         "api_calls": 0,
         "existing_experiments_modified": False,
     }

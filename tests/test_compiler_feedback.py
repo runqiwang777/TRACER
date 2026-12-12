@@ -1,4 +1,5 @@
 import copy
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -67,6 +68,77 @@ class CompilerFeedbackV1Test(unittest.TestCase):
         signals = {item["kind"]: item["value"] for item in record["structured"]["signals"]}
         self.assertEqual(signals["actual_type"], "Nat")
         self.assertEqual(signals["expected_type"], "Bool")
+
+    def test_multiple_errors_are_not_lost_or_merged_and_keep_locations(self):
+        # 与 benchmarks/compiler_feedback_v1/multi_error/multiple_errors.lean
+        # 在 Lean 4.32.0 下的真实诊断同形；一次编译含类型错误和两条未知标识符。
+        raw = (
+            "multiple_errors.lean:3:17: error: Type mismatch\n"
+            "  true\n"
+            "has type\n"
+            "  Bool\n"
+            "but is expected to have type\n"
+            "  Nat\n"
+            "multiple_errors.lean:6:8: error(lean.unknownIdentifier): Unknown identifier `proofDoesNotExistOne`\n"
+            "multiple_errors.lean:9:8: error(lean.unknownIdentifier): Unknown identifier `proofDoesNotExistTwo`"
+        )
+        record = build_feedback_record(
+            case_id="unit-multi-error",
+            diagnostic_text=raw,
+            compile_ok=False,
+            returncode=1,
+        )
+        errors = record["normalized"]["errors"]
+        self.assertEqual(
+            [item["location"] for item in errors],
+            [
+                "multiple_errors.lean:3:17",
+                "multiple_errors.lean:6:8",
+                "multiple_errors.lean:9:8",
+            ],
+        )
+        self.assertEqual(len({item["location"] for item in errors}), 3)
+
+        signals = record["structured"]["signals"]
+        self.assertEqual(len(signals), 4)
+        unknowns = [item for item in signals if item["kind"] == "unknown_identifier"]
+        self.assertEqual(
+            [item["value"] for item in unknowns],
+            ["proofDoesNotExistOne", "proofDoesNotExistTwo"],
+        )
+        self.assertIn(":6:8:", unknowns[0]["evidence_excerpt"])
+        self.assertIn(":9:8:", unknowns[1]["evidence_excerpt"])
+        by_kind = {item["kind"]: item for item in signals if item["kind"] != "unknown_identifier"}
+        self.assertEqual(by_kind["actual_type"]["value"], "Bool")
+        self.assertEqual(by_kind["expected_type"]["value"], "Nat")
+        for item in (by_kind["actual_type"], by_kind["expected_type"]):
+            self.assertIn(":3:17:", item["evidence_excerpt"])
+        for item in signals:
+            self.assertIn(item["evidence_excerpt"], record["raw"]["text"])
+        self.assertIn(":6:8:", record["structured"]["category_evidence"])
+        self.assertIn(record["structured"]["category_evidence"], record["raw"]["text"])
+
+    def test_multi_error_fixture_expected_record_is_reproduced_from_raw_layer(self):
+        fixture_root = ROOT / "benchmarks" / "compiler_feedback_v1" / "multi_error"
+        source_text = (fixture_root / "multiple_errors.lean").read_text(encoding="utf-8")
+        self.assertIn("proofDoesNotExistOne", source_text)
+        self.assertIn("proofDoesNotExistTwo", source_text)
+        expected = json.loads((fixture_root / "expected_record.json").read_text(encoding="utf-8"))
+        record = build_feedback_record(
+            case_id=expected["case_id"],
+            diagnostic_text=expected["raw"]["text"],
+            compile_ok=False,
+            returncode=expected["raw"]["returncode"],
+            roots=(ROOT,),
+        )
+        self.assertEqual(record, expected)
+        self.assertEqual(len(record["normalized"]["errors"]), 3)
+        unknown_values = [
+            item["value"]
+            for item in record["structured"]["signals"]
+            if item["kind"] == "unknown_identifier"
+        ]
+        self.assertEqual(unknown_values, ["proofDoesNotExistOne", "proofDoesNotExistTwo"])
 
     def test_raw_layer_redacts_credentials_and_local_paths(self):
         fake_secret = "sk-" + "example-not-a-real-secret-123456"
@@ -174,6 +246,25 @@ class CompilerFeedbackV1Test(unittest.TestCase):
             summary["adjacent_transitions"],
             {"unknown_identifier -> unsolved_goals": 1},
         )
+
+
+    def test_spaced_paths_keep_error_evidence_in_its_own_block(self):
+        raw = (
+            "<workspace>/folder with space/first.lean:3:2: error: Type mismatch\n"
+            "  true\nhas type\n  Bool\nbut is expected to have type\n  Nat\n"
+            "<workspace>/folder with space/second.lean:9:4: error(lean.unknownIdentifier): Unknown identifier `missingName`"
+        )
+        record = build_feedback_record(
+            case_id="unit-spaced-paths", diagnostic_text=raw, compile_ok=False, returncode=1
+        )
+        self.assertEqual(record["normalized"]["category"], "unknown_identifier")
+        self.assertTrue(record["normalized"]["feedback"].startswith("类别=unknown_identifier；"))
+        unknown = next(
+            item for item in record["structured"]["signals"]
+            if item["kind"] == "unknown_identifier"
+        )
+        self.assertIn("second.lean:9:4:", unknown["evidence_excerpt"])
+        self.assertNotIn("first.lean:3:2:", unknown["evidence_excerpt"])
 
 
 if __name__ == "__main__":

@@ -1,0 +1,65 @@
+{
+  "schema_version": "tracer-compiler-feedback-v1",
+  "case_id": "CF-MULTI-01",
+  "round": 1,
+  "raw": {
+    "origin": "lean_compiler",
+    "text": "<workspace>/benchmarks/compiler_feedback_v1/multi_error/multiple_errors.lean:3:17: error: Type mismatch\n  true\nhas type\n  Bool\nbut is expected to have type\n  Nat\n<workspace>/benchmarks/compiler_feedback_v1/multi_error/multiple_errors.lean:6:8: error(lean.unknownIdentifier): Unknown identifier `proofDoesNotExistOne`\n<workspace>/benchmarks/compiler_feedback_v1/multi_error/multiple_errors.lean:9:8: error(lean.unknownIdentifier): Unknown identifier `proofDoesNotExistTwo`",
+    "compile_ok": false,
+    "returncode": 1,
+    "timed_out": false
+  },
+  "normalized": {
+    "category": "unknown_identifier",
+    "summary": "type_mismatch: Type mismatch; unknown_identifier: Unknown identifier `proofDoesNotExistOne`",
+    "errors": [
+      {
+        "location": "<workspace>/benchmarks/compiler_feedback_v1/multi_error/multiple_errors.lean:3:17",
+        "message": "Type mismatch",
+        "category": "type_mismatch"
+      },
+      {
+        "location": "<workspace>/benchmarks/compiler_feedback_v1/multi_error/multiple_errors.lean:6:8",
+        "message": "Unknown identifier `proofDoesNotExistOne`",
+        "category": "unknown_identifier"
+      },
+      {
+        "location": "<workspace>/benchmarks/compiler_feedback_v1/multi_error/multiple_errors.lean:9:8",
+        "message": "Unknown identifier `proofDoesNotExistTwo`",
+        "category": "unknown_identifier"
+      }
+    ],
+    "warnings": [],
+    "warning_count": 0,
+    "feedback": "类别=unknown_identifier；摘要=type_mismatch: Type mismatch; unknown_identifier: Unknown identifier `proofDoesNotExistOne`",
+    "truncated": false,
+    "diagnostic_text": "<path>:<loc>: error: Type mismatch\n true\nhas type\n Bool\nbut is expected to have type\n Nat\n<path>:<loc>: error(lean.unknownIdentifier): Unknown identifier `proofDoesNotExistOne`\n<path>:<loc>: error(lean.unknownIdentifier): Unknown identifier `proofDoesNotExistTwo`"
+  },
+  "structured": {
+    "category": "unknown_identifier",
+    "category_source": "diagnostic_text",
+    "category_evidence": "<workspace>/benchmarks/compiler_feedback_v1/multi_error/multiple_errors.lean:6:8: error(lean.unknownIdentifier): Unknown identifier `proofDoesNotExistOne`",
+    "signals": [
+      {
+        "kind": "unknown_identifier",
+        "value": "proofDoesNotExistOne",
+        "evidence_excerpt": "<workspace>/benchmarks/compiler_feedback_v1/multi_error/multiple_errors.lean:6:8: error(lean.unknownIdentifier): Unknown identifier `proofDoesNotExistOne`"
+      },
+      {
+        "kind": "unknown_identifier",
+        "value": "proofDoesNotExistTwo",
+        "evidence_excerpt": "<workspace>/benchmarks/compiler_feedback_v1/multi_error/multiple_errors.lean:9:8: error(lean.unknownIdentifier): Unknown identifier `proofDoesNotExistTwo`"
+      },
+      {
+        "kind": "actual_type",
+        "value": "Bool",
+        "evidence_excerpt": "<workspace>/benchmarks/compiler_feedback_v1/multi_error/multiple_errors.lean:3:17: error: Type mismatch\n  true\nhas type\n  Bool"
+      },
+      {
+        "kind": "expected_type",
+        "value": "Nat",
+        "evidence_excerpt": "<workspace>/benchmarks/compiler_feedback_v1/multi_error/multiple_errors.lean:3:17: error: Type mismatch\n  true\nhas type\n  Bool\nbut is expected to have type\n  Nat"
+      }
+    ]
+  }
+}

@@ -31,6 +31,8 @@ Compiler Feedback v1 把一次编译结果保存为原始、规范化和结构�
 
 `structured.category_evidence` 同样必须逐字存在于失败记录的 `raw.text`。校验器会拒绝凭空生成、改写后无法回溯或缺少原文依据的字段。
 
+一次编译出现多条诊断时，同类信号逐条保留，不合并到首条：每条信号的 `evidence_excerpt` 从其所属诊断头行开始，保留 Lean 给出的 `<path>:<line>:<column>:` 来源位置（续行诊断向前包含头行）。`structured.category` 仍只有一个类别，其 `category_evidence` 指向该类别的首条诊断；其余诊断由独立信号和 `normalized.errors` 逐条保留。
+
 ## 3. 分类来源
 
 真实 Lean 编译结果的 `category_source` 必须是 `diagnostic_text`，不得使用 `category_hint` 覆盖。只有运行时才能确定的三类基础设施事件可以显式传入元数据：
@@ -56,6 +58,15 @@ Compiler Feedback v1 把一次编译结果保存为原始、规范化和结构�
 | CF-13～CF-15 | 超时、provider、编译器不可用 | 对应基础设施类别 | 显式运行时元数据 |
 
 清单直接保存每个 Lean 源码或基础设施诊断的完整可读快照。门禁逐文件比较文本，不生成派生摘要或指纹。
+
+冻结清单之外另有一个多错误扩展夹具（不计入上表 15 个冻结结果，不改变既有研究记录）：
+
+| 路径 | 内容 |
+| --- | --- |
+| [multiple_errors.lean](../benchmarks/compiler_feedback_v1/multi_error/multiple_errors.lean) | 一次编译产生 3 条诊断的 Lean 源码：`3:17` 类型错误、`6:8` 与 `9:8` 两条未知标识符 |
+| [expected_record.json](../benchmarks/compiler_feedback_v1/multi_error/expected_record.json) | 该次编译期望的 `raw`、`normalized`、`structured` 三层完整记录 |
+
+离线门禁真实编译该源码，要求三层记录与期望文件逐字一致，并检查两条未知标识符信号的取值和来源位置互不相同、`normalized.errors` 逐条保留不同位置。仅输出 `--out` 观察记录时仍只写 15 个冻结夹具的记录。
 
 ## 5. 离线验证
 

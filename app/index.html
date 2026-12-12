@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="tracer-token" content="__TRACER_TOKEN__">
+  <title>TRACER · 本地证明修复</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <span class="wordmark">TRACER<span class="dot">.</span></span>
+      <span class="local-badge">● 仅在本机运行</span>
+    </header>
+    <main>
+      <section class="hero">
+        <p class="eyebrow">LEAN 4 · PROOF REPAIR</p>
+        <h1>让一次报错，变成<br><span>可检查的下一步。</span></h1>
+        <p class="lead">选择 Lean 文件和目标定理。TRACER 将候选证明交给 Lean 检查，显示每轮诊断、修改和最终结果。</p>
+        <div class="hero-actions">
+          <button id="demoButton" class="button button-secondary" type="button">先看离线体验</button>
+          <a href="https://runqiwang777.github.io/TRACER/demo/" target="_blank" rel="noopener noreferrer">浏览已保存案例 ↗</a>
+        </div>
+      </section>
+
+      <div class="grid">
+        <section class="panel" aria-labelledby="formTitle">
+          <div class="panel-head"><span class="step">01</span><h2 id="formTitle">运行真实修复</h2></div>
+          <p class="hint">使用你自己的 OpenAI 兼容 API。密钥通过本机标准输入交给 TRACER，不写入命令行或浏览器存储。</p>
+          <form id="repairForm" autocomplete="off">
+            <div class="field">
+              <label for="file">Lean 文件</label>
+              <div class="row"><input id="file" name="file" placeholder="D:\project\Example.lean" required><button id="pickButton" class="button button-light" type="button">浏览…</button></div>
+              <small>支持项目内文件；保持原路径以便发现 Lake 环境。</small>
+            </div>
+            <div class="field">
+              <label for="theorem">目标定理名</label>
+              <input id="theorem" name="theorem" placeholder="Example.target" required>
+              <small>证明区域需要唯一的 PROOF_START/PROOF_END 标记，或唯一的 sorry。</small>
+            </div>
+            <div class="two-col">
+              <div class="field"><label for="condition">信息设置</label><select id="condition" name="condition"><option value="B">编译反馈</option><option value="C" selected>编译反馈 + 检索例子</option><option value="A">仅重试</option><option value="D">仅检索例子</option></select></div>
+              <div class="field"><label for="maxRounds">最多轮数</label><select id="maxRounds" name="max_rounds"><option>1</option><option>2</option><option selected>3</option></select></div>
+            </div>
+            <div class="field"><label for="apiUrl">API 请求地址</label><input id="apiUrl" name="api_url" value="https://api.deepseek.com/chat/completions" required></div>
+            <div class="two-col">
+              <div class="field"><label for="model">模型名</label><input id="model" name="model" value="deepseek-flash" required></div>
+              <div class="field"><label for="wireApi">接口格式</label><select id="wireApi" name="wire_api"><option value="chat_completions">Chat Completions</option><option value="responses">Responses</option></select></div>
+            </div>
+            <div class="field"><label for="apiKey">API Key</label><input id="apiKey" name="api_key" type="password" autocomplete="new-password" placeholder="仅用于本次请求" required></div>
+            <details class="advanced"><summary>高级设置</summary><div class="two-col"><div class="field"><label for="maxTokens">输出 token 上限</label><input id="maxTokens" type="number" min="128" max="393216" value="12000"></div><div class="field"><label for="timeout">Lean 单轮超时（秒）</label><input id="timeout" type="number" min="1" max="3600" value="600"></div></div><div class="field"><label for="temperature">温度</label><input id="temperature" type="number" min="0" max="2" step="0.1" value="0"></div></details>
+            <button id="runButton" class="button button-primary" type="submit">开始修复 <span>→</span></button>
+          </form>
+        </section>
+
+        <section class="panel result-panel" aria-labelledby="resultTitle">
+          <div class="panel-head"><span class="step">02</span><h2 id="resultTitle">运行结果</h2><span id="statusBadge" class="status-badge">等待开始</span></div>
+          <div id="emptyState" class="empty-state"><div class="empty-icon">∴</div><p>运行后会在这里看到每轮候选、Lean 诊断和检索到的例子。</p></div>
+          <div id="resultState" hidden>
+            <p id="runMessage" class="run-message" role="status"></p>
+            <div class="meta"><span id="runModel"></span><span id="runTheorem"></span></div>
+            <div id="rounds" class="rounds"></div>
+            <div id="solutionBox" class="solution-box" hidden><strong>Lean 已验证证明</strong><code id="solutionPath"></code><button id="downloadButton" class="button button-light" type="button">下载 .lean 文件</button></div>
+            <div class="result-actions"><button id="stopButton" class="button button-danger" type="button" hidden>停止运行</button><small id="runDir"></small></div>
+          </div>
+          <p id="errorBox" class="error-box" role="alert" hidden></p>
+        </section>
+      </div>
+      <p class="footer-note">离线体验只验证软件链路，不代表模型能力或研究实验结果。实时模式会将所选证明上下文发送到你配置的 API。</p>
+    </main>
+    <footer>TRACER · Typed Repair Agent with Compiler-validated Example Retrieval</footer>
+  </div>
+</body>
+</html>
+

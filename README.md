@@ -14,15 +14,24 @@ TRACER connects a language model to Lean, a tool that checks mathematical proofs
 
 New to Lean? A proof is a sequence of justified mathematical steps. Lean checks those steps against a stated theorem and its assumptions. Fluent text alone is not enough to pass.
 
-## Try TRACER
+## Quick start
 
-### [Explore 24 saved repairs](https://runqiwang777.github.io/TRACER/demo/)
+### 1. Explore saved repairs in your browser
 
-No installation or API key. The demo replays saved examples, not live model calls. For examples TRACER can retrieve during repair, see the [Lean-checked example library](examples/README.md).
+[Open the 24-case demo](https://runqiwang777.github.io/TRACER/demo/) to inspect recorded failures and repairs. No installation or API key is needed. The examples used for retrieval are listed in the [Lean-checked example library](examples/README.md).
 
-### Run your own proof locally
+### 2. Run the local app
 
-The [local app](docs/LOCAL_APP.md) shows each candidate, Lean error and saved proof. Start it with `python src/local_app.py`; its built-in offline demo needs no API key.
+Install Python 3.11+ and the Lean toolchain specified by `lean-toolchain`, then run:
+
+```bash
+git clone https://github.com/runqiwang777/TRACER.git
+cd TRACER
+python -m pip install -r requirements.txt
+python src/local_app.py
+```
+
+The app opens a local browser page. Click **Offline demo** to check the full Lean pipeline without an API key. To repair your own theorem, select its `.lean` file, enter the theorem name and your model API key, then follow the candidates and Lean diagnostics. Windows users can also start it with `./scripts/run_local_app.ps1`. [Step-by-step guide](docs/LOCAL_APP.md).
 
 ![TRACER repair workflow](site/overview.svg)
 
@@ -84,14 +93,11 @@ The completed six-condition pilot used 24 tasks, two model configurations and th
 | **Built** | Bounded proof repair, source-linked diagnostics, example retrieval, saved proofs, 24 replayable failure cases. |
 | **Planned** | Change one diagnostic fact at a time to test editing behavior. Then test whether choosing feedback by error type helps on independent data. |
 
-## Run a small example locally
+## Command-line example
 
-After installing Python 3.11+ and the Lean toolchain pinned by this repository:
+From the repository root after the quick start:
 
 ```bash
-git clone https://github.com/runqiwang777/TRACER.git
-cd TRACER
-python -m pip install -r requirements.txt
 lake build
 python src/agent.py solve --file docs/examples/equality_chain.lean --theorem equality_chain --provider mock --mock-candidate "by exact hxy.trans hyz"
 ```

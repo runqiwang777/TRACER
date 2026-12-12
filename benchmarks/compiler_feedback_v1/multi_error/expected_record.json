@@ -31,7 +31,7 @@
     ],
     "warnings": [],
     "warning_count": 0,
-    "feedback": "类别=type_mismatch；摘要=type_mismatch: Type mismatch; unknown_identifier: Unknown identifier `proofDoesNotExistOne`",
+    "feedback": "类别=unknown_identifier；摘要=type_mismatch: Type mismatch; unknown_identifier: Unknown identifier `proofDoesNotExistOne`",
     "truncated": false,
     "diagnostic_text": "<path>:<loc>: error: Type mismatch\n true\nhas type\n Bool\nbut is expected to have type\n Nat\n<path>:<loc>: error(lean.unknownIdentifier): Unknown identifier `proofDoesNotExistOne`\n<path>:<loc>: error(lean.unknownIdentifier): Unknown identifier `proofDoesNotExistTwo`"
   },

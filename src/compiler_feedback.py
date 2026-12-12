@@ -54,6 +54,24 @@ _ELABORATION_LINE = re.compile(
 _PARSER_LINE = re.compile(
     r"(?im)^.*(?:unexpected token|unexpected end of input|parser|invalid syntax).*$"
 )
+_LOCATION_HEADER = re.compile(r"(?m)^\S+:\d+:\d+:(?:\s|$)")
+
+
+def _evidence_slice(text: str, start: int, end: int) -> str:
+    """截取从所属诊断头行到匹配行尾的原文片段。
+
+    Lean 每个诊断块都以 ``<path>:<line>:<column>:`` 开头，后续行是同一块的
+    续行。匹配落在续行时向前包含头行，使结构化证据保留来源位置；文本没有
+    头行时只截取匹配自身所在行。该片段是 ``text`` 的逐字子串。
+    """
+
+    headers = [match.start() for match in _LOCATION_HEADER.finditer(text) if match.start() <= start]
+    block_start = headers[-1] if headers else text.rfind("\n", 0, start) + 1
+    last = end - 1 if end > start else start
+    line_end = text.find("\n", last)
+    if line_end < 0:
+        line_end = len(text)
+    return text[block_start:line_end].strip()
 
 
 class FeedbackProtocolError(ValueError):
@@ -95,7 +113,7 @@ def _first_evidence(text: str, category: str) -> str:
     }
     match = patterns.get(category, re.compile(r"(?m)^.+$")).search(text)
     if match:
-        return match.group(0).strip()
+        return _evidence_slice(text, match.start(), match.end())
     return next((line.strip() for line in text.splitlines() if line.strip()), "")
 
 
@@ -127,33 +145,43 @@ def _signal(kind: str, value: str, evidence: str) -> dict[str, Any]:
 
 
 def _structured_signals(text: str, category: str) -> list[dict[str, Any]]:
+    """抽取全部诊断信号；同类多条诊断逐个保留，不合并到首条。
+
+    每条信号的证据片段从其所属诊断头行开始（若有），因此保留 Lean 给出的
+    来源位置；完全重复的 ``(kind, value, evidence)`` 只保留一份。
+    """
+
     signals: list[dict[str, Any]] = []
+    seen: set[tuple[str, str, str]] = set()
 
-    unknown = _UNKNOWN.search(text)
-    if unknown:
-        signals.append(_signal("unknown_identifier", unknown.group(1), unknown.group(0)))
+    def add(kind: str, value: str, match: re.Match[str]) -> None:
+        evidence = _evidence_slice(text, match.start(), match.end())
+        key = (kind, value.strip(), evidence)
+        if not value.strip() or not evidence or key in seen:
+            return
+        seen.add(key)
+        signals.append(_signal(kind, value, evidence))
 
-    actual = _ACTUAL_TYPE.search(text)
-    if actual:
-        signals.append(_signal("actual_type", actual.group(1), actual.group(0)))
-    expected = _EXPECTED_TYPE.search(text)
-    if expected:
-        signals.append(_signal("expected_type", expected.group(1), expected.group(0)))
+    for unknown in _UNKNOWN.finditer(text):
+        add("unknown_identifier", unknown.group(1), unknown)
+
+    for actual in _ACTUAL_TYPE.finditer(text):
+        add("actual_type", actual.group(1), actual)
+
+    for expected in _EXPECTED_TYPE.finditer(text):
+        add("expected_type", expected.group(1), expected)
 
     for goal in _GOAL.finditer(text):
-        signals.append(_signal("goal", goal.group(1).removeprefix("⊢").strip(), goal.group(0)))
+        add("goal", goal.group(1).removeprefix("⊢").strip(), goal)
 
-    typeclass = _TYPECLASS.search(text)
-    if typeclass:
-        signals.append(_signal("typeclass_instance", typeclass.group(1), typeclass.group(0)))
+    for typeclass in _TYPECLASS.finditer(text):
+        add("typeclass_instance", typeclass.group(1), typeclass)
 
-    elaboration = _ELABORATION_LINE.search(text)
-    if elaboration:
-        signals.append(_signal("elaboration_message", elaboration.group(0).strip(), elaboration.group(0)))
+    for elaboration in _ELABORATION_LINE.finditer(text):
+        add("elaboration_message", elaboration.group(0).strip(), elaboration)
 
-    parser = _PARSER_LINE.search(text)
-    if parser:
-        signals.append(_signal("parser_message", parser.group(0).strip(), parser.group(0)))
+    for parser in _PARSER_LINE.finditer(text):
+        add("parser_message", parser.group(0).strip(), parser)
 
     if category in {"timeout", "provider_error", "compiler_unavailable"}:
         excerpt = _first_evidence(text, category)

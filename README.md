@@ -18,7 +18,7 @@ New to Lean? A proof is a sequence of justified mathematical steps. Lean checks 
 
 ### [Explore 24 saved repairs](https://runqiwang777.github.io/TRACER/demo/)
 
-No installation or API key. The demo replays saved examples, not live model calls.
+No installation or API key. The demo replays saved examples, not live model calls. For examples TRACER can retrieve during repair, see the [Lean-checked example library](examples/README.md).
 
 ![TRACER repair workflow](site/overview.svg)
 

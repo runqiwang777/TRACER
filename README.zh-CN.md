@@ -14,15 +14,24 @@ TRACER 把语言模型和 Lean 连接起来。Lean 是检查数学证明的软�
 
 没接触过 Lean？可以把它理解为数学证明的检查器。我们把命题和证明步骤写成代码，Lean 检查每一步是否符合给定定义和假设。看起来有道理，还不够通过检查。
 
-## 体验 TRACER
+## 快速开始
 
-### [体验 24 个已保存的修复案例](https://runqiwang777.github.io/TRACER/demo/)
+### 1. 在浏览器中看修复案例
 
-无需安装、无需 API。演示读取已保存案例，不会现场调用模型。TRACER 修复时可检索的案例见 [Lean 验证的示例库](examples/README.md)。
+[打开 24 例演示](https://runqiwang777.github.io/TRACER/demo/)，查看已保存的失败与修复过程，无需安装或 API Key。修复时可检索的例子见 [Lean 验证的示例库](examples/README.md)。
 
-### 在本机修复自己的证明
+### 2. 运行本地小软件
 
-[本地小软件](docs/LOCAL_APP.md)逐轮显示候选、Lean 报错和保存的证明。在仓库根目录运行 `python src/local_app.py`；内置离线体验无需 API Key。
+先安装 Python 3.11+ 和 `lean-toolchain` 指定的 Lean 工具链，然后运行：
+
+```bash
+git clone https://github.com/runqiwang777/TRACER.git
+cd TRACER
+python -m pip install -r requirements.txt
+python src/local_app.py
+```
+
+软件会打开本机网页。先点 **“先看离线体验”**，无需 API Key 就能检查完整 Lean 链路；修复自己的题目时，再选择 `.lean` 文件、填写定理名和模型 API Key，查看每轮候选与报错。Windows PowerShell 也可运行 `./scripts/run_local_app.ps1`。[详细说明](docs/LOCAL_APP.md)。
 
 ![TRACER repair workflow](site/overview.svg)
 
@@ -84,14 +93,11 @@ Lean 通过表示证明在给定环境和假设下形式有效。AI 辅助复核
 | **已完成** | 限次修复流程、可追溯报错、例子检索、成功证明保存、24 个可回放失败案例。 |
 | **准备做** | 一次只改变错误提示中的一个事实，观察模型是否沿对应方向修改；再用独立材料检验按错误类型选择反馈是否有效。 |
 
-## 在本地体验一个小例子
+## 命令行示例
 
-先安装 Python 3.11+ 和仓库指定的 Lean 工具链，然后运行：
+完成上面的快速开始后，在仓库根目录运行：
 
 ```bash
-git clone https://github.com/runqiwang777/TRACER.git
-cd TRACER
-python -m pip install -r requirements.txt
 lake build
 python src/agent.py solve --file docs/examples/equality_chain.lean --theorem equality_chain --provider mock --mock-candidate "by exact hxy.trans hyz"
 ```

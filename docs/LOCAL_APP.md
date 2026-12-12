@@ -34,3 +34,9 @@ python -m pip install -r requirements.txt
 - 检索示例是根据词项与错误焦点排序的本地例子，不是向量数据库。
 - 这个界面是使用工具，不改变已有研究协议或历史实验结果。
 
+## English quick start
+
+From the repository root, install Python dependencies and the pinned Lean toolchain, then run `python src/local_app.py` (or `./scripts/run_local_app.ps1` in PowerShell). The app opens a browser on `127.0.0.1`. Choose **offline demo** to test the Lean pipeline without an API key, or select a `.lean` file, target theorem, HTTPS API endpoint, model and key for a live repair. The key is sent to the child process on standard input and is not stored in the app's run files. Results remain under `results/local_app/`. The live mode sends theorem context to the model provider you configure.
+
+The prefilled DeepSeek endpoint and model follow the [official API documentation](https://api-docs.deepseek.com/quick_start/pricing/); both fields are editable for other compatible services.
+

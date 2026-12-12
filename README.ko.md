@@ -14,15 +14,24 @@ TRACER는 언어 모델과 수학 증명 검사기 Lean을 연결합니다. 오�
 
 Lean이 처음이라면: 명제와 증명 단계를 코드로 작성하면 Lean이 정의와 가정에 따라 각 단계를 검사합니다. 그럴듯한 설명만으로는 통과할 수 없습니다.
 
-## TRACER 체험
+## 빠른 시작
 
-### [저장된 수정 사례 24개 보기](https://runqiwang777.github.io/TRACER/demo/)
+### 1. 브라우저에서 저장된 수정 사례 보기
 
-설치와 API 키가 필요 없습니다. 저장된 사례를 보여 주며 모델을 실시간으로 호출하지 않습니다.
+[24개 사례 데모 열기](https://runqiwang777.github.io/TRACER/demo/). 설치나 API 키 없이 실패와 수정 기록을 볼 수 있습니다.
 
-### 내 증명을 로컬에서 수정하기
+### 2. 로컬 앱 실행
 
-[로컬 앱](docs/LOCAL_APP.md)에서 각 후보, Lean 오류와 저장된 증명을 확인할 수 있습니다. 저장소 루트에서 `python src/local_app.py`를 실행하세요. 내장 오프라인 체험에는 API 키가 필요하지 않습니다.
+Python 3.11 이상과 `lean-toolchain`에 지정된 Lean을 준비한 뒤 실행하세요.
+
+```bash
+git clone https://github.com/runqiwang777/TRACER.git
+cd TRACER
+python -m pip install -r requirements.txt
+python src/local_app.py
+```
+
+앱이 로컬 브라우저 페이지를 엽니다. **오프라인 체험**은 API 키 없이 Lean 검증 과정을 확인합니다. 내 문제를 수정할 때는 `.lean` 파일, 정리 이름과 모델 API 키를 입력하세요. Windows PowerShell에서는 `./scripts/run_local_app.ps1`도 사용할 수 있습니다. [자세한 안내](docs/LOCAL_APP.md).
 
 ![TRACER repair workflow](site/overview.svg)
 
@@ -84,14 +93,11 @@ Lean 통과는 주어진 환경과 가정 아래에서의 형식적 유효성을
 | **완료** | 횟수가 제한된 수정, 근거가 연결된 진단, 예제 검색, 증명 저장, 재현 가능한 실패 24개. |
 | **계획** | 진단의 사실 하나만 바꿔 코드 수정에 미치는 영향을 검사합니다. 이후 오류에 따른 피드백 선택을 독립 데이터에서 평가합니다. |
 
-## 로컬에서 작은 예제 실행
+## 명령줄 예제
 
-Python 3.11 이상과 저장소가 지정한 Lean 도구 체인을 준비한 뒤 실행하세요.
+빠른 시작을 마친 뒤 저장소 루트에서 실행하세요.
 
 ```bash
-git clone https://github.com/runqiwang777/TRACER.git
-cd TRACER
-python -m pip install -r requirements.txt
 lake build
 python src/agent.py solve --file docs/examples/equality_chain.lean --theorem equality_chain --provider mock --mock-candidate "by exact hxy.trans hyz"
 ```

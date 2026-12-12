@@ -248,5 +248,24 @@ class CompilerFeedbackV1Test(unittest.TestCase):
         )
 
 
+    def test_spaced_paths_keep_error_evidence_in_its_own_block(self):
+        raw = (
+            "<workspace>/folder with space/first.lean:3:2: error: Type mismatch\n"
+            "  true\nhas type\n  Bool\nbut is expected to have type\n  Nat\n"
+            "<workspace>/folder with space/second.lean:9:4: error(lean.unknownIdentifier): Unknown identifier `missingName`"
+        )
+        record = build_feedback_record(
+            case_id="unit-spaced-paths", diagnostic_text=raw, compile_ok=False, returncode=1
+        )
+        self.assertEqual(record["normalized"]["category"], "unknown_identifier")
+        self.assertTrue(record["normalized"]["feedback"].startswith("类别=unknown_identifier；"))
+        unknown = next(
+            item for item in record["structured"]["signals"]
+            if item["kind"] == "unknown_identifier"
+        )
+        self.assertIn("second.lean:9:4:", unknown["evidence_excerpt"])
+        self.assertNotIn("first.lean:3:2:", unknown["evidence_excerpt"])
+
+
 if __name__ == "__main__":
     unittest.main()

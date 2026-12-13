@@ -1,0 +1,60 @@
+name: 报告证明修复问题 / Proof repair bug
+description: 报告证明修复命令或 Lean 编译反馈的问题 / Report a CLI or compiler-feedback bug
+title: "[proof repair] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        提交前请移除 API 密钥、私有源码、完整的主目录路径和未公开的提示词。
+        Before posting, remove API keys, private source, full home-directory paths, and unpublished prompts.
+  - type: textarea
+    id: reproducer
+    attributes:
+      label: 最小复现 / Minimal reproducer
+      description: 粘贴最小的 Lean 文件，或提供可公开访问的复现链接。 Paste the smallest Lean file or link to a public reproducer.
+    validations:
+      required: true
+  - type: input
+    id: theorem
+    attributes:
+      label: 定理名称 / Theorem name
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: 复现命令 / Exact command
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: toolchain
+    attributes:
+      label: Lean 工具链 / Lean toolchain
+      description: 请提供 lean --version 或 lean-toolchain 文件中的版本。 Include the version from lean --version or the lean-toolchain file.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期结果 / Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostic
+    attributes:
+      label: 实际诊断 / Actual diagnostic
+      description: 粘贴脱敏后的诊断，并保留换行。 Paste the redacted diagnostic with line breaks intact.
+      render: text
+    validations:
+      required: true
+  - type: dropdown
+    id: provider
+    attributes:
+      label: 是否使用了模型服务 / Was a model provider involved?
+      options:
+        - "否 / No"
+        - "是 / Yes"
+        - "不确定 / Unsure"
+    validations:
+      required: true

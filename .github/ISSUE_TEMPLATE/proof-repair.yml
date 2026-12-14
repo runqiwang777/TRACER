@@ -43,8 +43,12 @@ body:
   - type: textarea
     id: diagnostic
     attributes:
-      label: 实际诊断 / Actual diagnostic
-      description: 粘贴脱敏后的诊断，并保留换行。 Paste the redacted diagnostic with line breaks intact.
+      label: 实际现象或诊断 / Actual behavior or diagnostic
+      description: >-
+        如果有诊断，请粘贴脱敏后的文本并保留换行。
+        如果命令卡住或没有输出，请说明卡在哪一步，以及你等了多久。
+        If you have a diagnostic, paste the redacted text with line breaks intact.
+        If the command hangs or produces no output, describe where it stalled and how long you waited.
       render: text
     validations:
       required: true

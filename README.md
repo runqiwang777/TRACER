@@ -104,6 +104,8 @@ python src/agent.py solve --file docs/examples/equality_chain.lean --theorem equ
 
 This supplied candidate exercises compilation and saving without a model call. It does not measure model quality.
 
+On Windows, follow the [PowerShell walkthrough](docs/windows-powershell-smoke.md).
+
 For real model generation, see the API guide. You enter the key in a hidden terminal prompt. Paid requests can send source code and diagnostics to your provider.
 
 ## Documentation

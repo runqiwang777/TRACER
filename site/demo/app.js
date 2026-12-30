@@ -38,6 +38,7 @@ const translations = {
     openEvidence: "Open case data", failed: "REJECTED", passed: "VERIFIED", before: "Frozen fixture", after: "Public solution",
     compiled: "Lean compiled this proof successfully. The released file also passed an independent recompilation.",
     verifiedSignal: "status: kernel_pass\npolicy: complete proof, warning state recorded\nrelease check: independent recompilation passed",
+    noMatches: "No matching cases. Change either filter to see examples.",
     allErrors: "All errors", allTopics: "All domains"
   },
   zh: {
@@ -74,6 +75,7 @@ const translations = {
     openEvidence: "查看案例数据", failed: "已拒绝", passed: "已验证", before: "冻结错误夹具", after: "公开成功证明",
     compiled: "Lean 已成功编译该证明；发布文件还通过了独立复编译。",
     verifiedSignal: "status: kernel_pass\npolicy: 完整证明，警告状态已记录\nrelease check: 独立复编译通过",
+    noMatches: "没有匹配的案例。请调整错误类别或证明领域。",
     allErrors: "全部错误", allTopics: "全部领域"
   }
 };
@@ -98,7 +100,8 @@ function displayTopic(value) { return topicNames[language][value] || value; }
 
 function renderRound(index, animate = false) {
   currentRound = index;
-  const item = visibleCases[currentCase] || data.cases[0];
+  const item = visibleCases[currentCase];
+  if (!item) return;
   const passed = index === 1;
   all(".step").forEach((step) => step.classList.toggle("active", Number(step.dataset.round) === index));
   $("#candidate-code").textContent = passed ? item.repairedProof : item.initialProof;
@@ -120,7 +123,8 @@ function renderRound(index, animate = false) {
 }
 
 function renderCase(animate = false) {
-  const item = visibleCases[currentCase] || data.cases[0];
+  const item = visibleCases[currentCase];
+  if (!item) return;
   $("#problem-name").textContent = item.theorem;
   $("#topic-name").textContent = displayTopic(item.topic);
   $("#error-name").textContent = displayCategory(item.category);
@@ -130,10 +134,16 @@ function renderCase(animate = false) {
 }
 
 function renderCaseList() {
+  clearTimeout(replayTimer);
   const category = $("#category-filter").value;
   const topic = $("#topic-filter").value;
   visibleCases = data.cases.filter((item) => (category === "all" || item.category === category) && (topic === "all" || item.topic === topic));
   currentCase = 0;
+  const empty = visibleCases.length === 0;
+  $("#no-matches").hidden = !empty;
+  $(".workspace").hidden = empty;
+  all(".workspace button").forEach((button) => { button.disabled = empty; });
+  if (empty) currentRound = 0;
   $("#visible-count").textContent = `${visibleCases.length} / ${data.cases.length}`;
   $("#case-list").innerHTML = visibleCases.map((item) => `
     <button class="case-card" type="button" role="option" data-id="${item.id}">

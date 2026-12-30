@@ -43,3 +43,15 @@ files are written under `results`; the original
 [`equality_chain.lean`](examples/equality_chain.lean) is still the input exercise.
 This smoke check verifies Lean compilation and artifact creation with the supplied
 candidate.
+
+## Run the automated check
+
+From the repository root after setup, run:
+
+```powershell
+& .\.venv\Scripts\python.exe -m unittest discover -s tests -p test_equality_chain_cli.py
+```
+
+The test runs the same CLI with a temporary cache, log and solution directory.
+It compares the exercise byte for byte and invokes Lean again on the saved proof.
+The existing CI test runner discovers this test automatically.

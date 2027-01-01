@@ -32,19 +32,75 @@ def tokenize(text: str) -> set[str]:
     return tokens
 
 
-def normalized_declarations(text: str) -> set[str]:
-    """直接比较变量改名后的完整声明文本，不计算摘要或派生标识。"""
+def _normalize_header(header: str) -> str:
+    """按声明顺序替换绑定名。括号结束后恢复外层环境，保留自由变量。"""
+    tokens = LEAN_TOKEN_RE.findall(header)
+    output = tokens.copy()
+    pairs = {"(": ")", "{": "}", "[": "]", "⟨": "⟩"}
+    serial = 0
 
-    declarations: set[str] = set()
-    for declaration in DECLARATION_HEADER_RE.finditer(text):
-        header = declaration.group("header").strip()
-        binder_names: list[str] = []
-        for binder in re.finditer(r"[({][ \t]*([^:(){}]+?)[ \t]*:", header):
-            binder_names.extend(IDENTIFIER_RE.findall(binder.group(1)))
-        replacements = {name: f"_v{index}" for index, name in enumerate(binder_names)}
-        tokens = LEAN_TOKEN_RE.findall(header)
-        declarations.add("".join(replacements.get(token, token) for token in tokens))
-    return declarations
+    def bind(start, end):
+        nonlocal serial
+        names = {}
+        for index in range(start, end):
+            output[index] = f"@{serial}"
+            serial += 1
+            if tokens[index] != "_":
+                names[tokens[index]] = output[index]
+        return names
+
+    def names_end(start):
+        while start < len(tokens) and IDENTIFIER_RE.fullmatch(tokens[start]):
+            start += 1
+        return start
+
+    def scan(i, env, closing=None, mode="body"):
+        while i < len(tokens):
+            token = tokens[i]
+            if token == closing:
+                return i + 1
+            if token in {"∀", "∃"}:
+                mode = "quantifier"
+            elif token in pairs:
+                # (x y : T) 的类型在旧环境中解释，随后才引入 x、y。
+                end = names_end(i + 1)
+                if (mode != "body" and token in "({" and end > i + 1
+                        and end < len(tokens) and tokens[end] == ":"):
+                    names = bind(i + 1, end)
+                    i = scan(end + 1, env.copy(), pairs[token])
+                    env.update(names)
+                else:
+                    i = scan(i + 1, env.copy(), pairs[token])
+                continue
+            elif mode == "quantifier" and IDENTIFIER_RE.fullmatch(token):
+                end = names_end(i)
+                names = bind(i, end)
+                # ∀ x : T, ... 中的 T 可能包含外层同名变量。
+                if end < len(tokens) and tokens[end] == ":":
+                    end = scan(end + 1, env.copy(), ",")
+                    mode = "body"
+                elif end < len(tokens) and tokens[end] not in {"(", "{", "["}:
+                    mode = "body"
+                env.update(names)
+                i = end
+                continue
+            elif token in {":", ","}:
+                mode = "body"
+            elif i == 0 or tokens[i - 1] != ".":
+                output[i] = env.get(token, token)
+            i += 1
+        return i
+
+    scan(0, {}, mode="header")
+    return " ".join(output)
+
+
+def normalized_declarations(text: str) -> set[str]:
+    """比较声明的规范化文本，仅处理常见声明参数和量词语法。"""
+    return {
+        _normalize_header(match.group("header"))
+        for match in DECLARATION_HEADER_RE.finditer(text)
+    }
 
 
 def find_retrieval_leaks(benchmarks: list[tuple[str, str]], examples: list[Example]) -> list[dict[str, str]]:
